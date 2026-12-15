@@ -30,8 +30,7 @@ jobs:
             artifact-name: WinArm64
             build-options: "-Ponlywindowsarm64"
             java-distribution: microsoft
-          # GitHub's arm64 macOS pool often never acquires a runner; Intel still builds osxuniversal.
-          - os: macos-26-intel
+          - os: macos-26
             artifact-name: macOS
     name: "Fork maven - ${{ matrix.artifact-name }}"
     runs-on: ${{ matrix.os }}
@@ -46,6 +45,10 @@ jobs:
           java-version: 25
           distribution: ${{ matrix.java-distribution || 'temurin' }}
       - uses: gradle/actions/setup-gradle@v5
+      # The plugin portal sometimes fails a download; retry before building.
+      - name: Resolve Gradle plugins
+        shell: bash
+        run: for i in 1 2 3; do ./gradlew help ${{ matrix.build-options }} && exit 0; sleep 30; done; exit 1
       - name: Build
         run: ./gradlew photon-targeting:build photon-lib:build photon-sam:build ${{ matrix.build-options }}
       - name: Copy to build/outputs/maven
@@ -78,6 +81,10 @@ jobs:
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: git fetch --tags --force
       - uses: gradle/actions/setup-gradle@v5
+      # The plugin portal sometimes fails a download; retry before building.
+      - name: Resolve Gradle plugins
+        shell: bash
+        run: for i in 1 2 3; do ./gradlew help ${{ matrix.build-options }} && exit 0; sleep 30; done; exit 1
       # Cross builds run no Java tests, as upstream's Docker legs do; native tests still run.
       - name: Build
         run: ./gradlew photon-targeting:build photon-lib:build photon-sam:build ${{ matrix.build-options }} -x test
