@@ -227,8 +227,6 @@ jobs:
           path: photon-lib/build/generated/vendordeps/photonlib-*.json
 
   build-photonlib-host:
-    # Our fork publishes no Windows photonlib: GTSAM does not link on WinArm64.
-    continue-on-error: ${{ github.repository_owner == 'Drew-Robotics' && startsWith(matrix.os, 'windows') }}
     env:
       MACOSX_DEPLOYMENT_TARGET: 15
     strategy:
