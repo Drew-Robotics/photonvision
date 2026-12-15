@@ -16,8 +16,10 @@
  */
 
 #include <string>
+#include <typeinfo>
 #include <vector>
 
+#include <gtsam/base/types.h>
 #include <gtsam/inference/Symbol.h>
 #include <org_photonvision_jni_GTSAMConcurrentLocalizer.h>
 #include <wpi/fields/Field.hpp>
@@ -262,7 +264,9 @@ Java_org_photonvision_jni_GTSAMConcurrentLocalizer_StepJNI
         ConcurrentLocalizer_handle)
         ->Step();
   } catch (const std::exception& e) {
-    env->ThrowNew(env->FindClass("java/lang/RuntimeException"), e.what());
+    // Some GTSAM exceptions carry no message, so name the type as well.
+    std::string message = gtsam::demangle(typeid(e).name()) + ": " + e.what();
+    env->ThrowNew(env->FindClass("java/lang/RuntimeException"), message.c_str());
   } catch (...) {
     env->ThrowNew(env->FindClass("java/lang/RuntimeException"),
                   "Unknown native error");
