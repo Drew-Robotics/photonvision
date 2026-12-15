@@ -65,7 +65,7 @@ public class GTSAMExtras {
         public static <S extends Num> NoiseModel Gaussian(Matrix<S, S> covariances) {
             var covariances_t = toColMajor(covariances.getStorage());
             long handle =
-                    CreateGaussianNoiseModelJNI(covariances_t.getNumRows(), covariances_t.getData());
+                    CreateGaussianNoiseModelJNI(covariances_t.getNumRows(), covariances_t.getDDRM().getData());
             return new NoiseModel(handle, () -> DestroyGaussianNoiseModelJNI(handle));
         }
 
