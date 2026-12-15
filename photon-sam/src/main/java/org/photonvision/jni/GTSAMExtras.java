@@ -29,8 +29,8 @@ import org.wpilib.math.util.Num;
 public class GTSAMExtras {
     /**
      * this will change the matrix to column-major order, which is what GTSAM expects. We do not
-     * mathematically transpose the matrix, this is purely memory order tomfoolery. We need to do this
-     * because EJML stores SimpleMatrix in row-major order
+     * mathematically transpose the matrix, this is purely memory order tomfoolery. We need to do
+     * this because EJML stores SimpleMatrix in row-major order
      */
     public static SimpleMatrix toColMajor(SimpleMatrix mat) {
         return new SimpleMatrix(mat.transpose());
@@ -65,14 +65,16 @@ public class GTSAMExtras {
         public static <S extends Num> NoiseModel Gaussian(Matrix<S, S> covariances) {
             var covariances_t = toColMajor(covariances.getStorage());
             long handle =
-                    CreateGaussianNoiseModelJNI(covariances_t.getNumRows(), covariances_t.getDDRM().getData());
+                    CreateGaussianNoiseModelJNI(
+                            covariances_t.getNumRows(), covariances_t.getDDRM().getData());
             return new NoiseModel(handle, () -> DestroyGaussianNoiseModelJNI(handle));
         }
 
         public static <S extends Num> NoiseModel Diagonal(Vector<S> sigmas) {
             var covariances_t = toColMajor(sigmas.getStorage().diag());
             long handle =
-                    CreateGaussianNoiseModelJNI(sigmas.getNumRows(), covariances_t.getDDRM().getData());
+                    CreateGaussianNoiseModelJNI(
+                            sigmas.getNumRows(), covariances_t.getDDRM().getData());
             return new NoiseModel(handle, () -> DestroyGaussianNoiseModelJNI(handle));
         }
 
@@ -86,9 +88,10 @@ public class GTSAMExtras {
     }
 
     /**
-     * This returns a handle to a gaussian noise model, built from a covariance matrix. the covariance
-     * matrix should be stored as a flattened SQUARE COLUMN-MAJOR matrix the covariance matrix should
-     * be of size matsize x matsize, and the covariances array should be of length matsize * matsize
+     * This returns a handle to a gaussian noise model, built from a covariance matrix. the
+     * covariance matrix should be stored as a flattened SQUARE COLUMN-MAJOR matrix the covariance
+     * matrix should be of size matsize x matsize, and the covariances array should be of length
+     * matsize * matsize
      */
     private static native long CreateGaussianNoiseModelJNI(int matsize, double[] covariances);
 
@@ -109,7 +112,8 @@ public class GTSAMExtras {
         }
     }
 
-    private static native long CreateCal3S2JNI(double fx, double fy, double s, double u0, double v0);
+    private static native long CreateCal3S2JNI(
+            double fx, double fy, double s, double u0, double v0);
 
     private static native void DestroyCal3S2JNI(long handle);
 }

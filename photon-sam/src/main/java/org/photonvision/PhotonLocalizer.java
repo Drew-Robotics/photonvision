@@ -47,13 +47,17 @@ public class PhotonLocalizer {
                                 core.step();
                             } catch (Exception e) {
                                 DriverStationErrors.reportError(
-                                        "[PhotonLocalizer] Exception in GTSAMRunner step: " + e.getMessage(), false);
+                                        "[PhotonLocalizer] Exception in GTSAMRunner step: "
+                                                + e.getMessage(),
+                                        false);
                             }
                         });
     }
 
     public static final record GTSAMCamConfig(
-            Transform3d robotToCamera, GTSAMExtras.Cal3S2 cameraCal, GTSAMExtras.NoiseModel pixelNoise) {
+            Transform3d robotToCamera,
+            GTSAMExtras.Cal3S2 cameraCal,
+            GTSAMExtras.NoiseModel pixelNoise) {
         public GTSAMCamConfig(Transform3d robotToCamera, Vector<N5> cameraCal, double sigma) {
             this(
                     robotToCamera,

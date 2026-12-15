@@ -59,7 +59,12 @@ public class GTSAMConcurrentLocalizer {
             tagCorners[i * 3 + 2] = model.vertices.get(i).getZ();
         }
         long ptr =
-                createJNI(tagIDs, tagPoses, layout.getFieldWidth(), layout.getFieldLength(), tagCorners);
+                createJNI(
+                        tagIDs,
+                        tagPoses,
+                        layout.getFieldWidth(),
+                        layout.getFieldLength(),
+                        tagCorners);
         cleanable = cleaner.register(this, () -> destroyJNI(ptr));
         handle = ptr;
     }
@@ -83,7 +88,8 @@ public class GTSAMConcurrentLocalizer {
         StepJNI(handle);
     }
 
-    public void submitOdometry(Pose3d poseDelta, GTSAMExtras.NoiseModel odometryNoise, long timeUs) {
+    public void submitOdometry(
+            Pose3d poseDelta, GTSAMExtras.NoiseModel odometryNoise, long timeUs) {
         SubmitOdometryJNI(
                 handle,
                 new double[] {
@@ -142,7 +148,11 @@ public class GTSAMConcurrentLocalizer {
 
     // LocalizerCore JNI methods
     private static native long createJNI(
-            int[] tagIDs, double[] tagPoses, double fieldWidth, double fieldLength, double[] tagCorners);
+            int[] tagIDs,
+            double[] tagPoses,
+            double fieldWidth,
+            double fieldLength,
+            double[] tagCorners);
 
     private static native void destroyJNI(long LocalizerCore_handle);
 

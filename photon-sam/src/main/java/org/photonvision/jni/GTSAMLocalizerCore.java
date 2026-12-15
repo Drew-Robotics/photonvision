@@ -58,7 +58,12 @@ public class GTSAMLocalizerCore {
             tagCorners[i * 3 + 2] = model.vertices.get(i).getZ();
         }
         long ptr =
-                createJNI(tagIDs, tagPoses, layout.getFieldWidth(), layout.getFieldLength(), tagCorners);
+                createJNI(
+                        tagIDs,
+                        tagPoses,
+                        layout.getFieldWidth(),
+                        layout.getFieldLength(),
+                        tagCorners);
         cleanable = cleaner.register(this, () -> destroyJNI(ptr));
         handle = ptr;
     }
@@ -137,7 +142,11 @@ public class GTSAMLocalizerCore {
 
     // LocalizerCore JNI methods
     private static native long createJNI(
-            int[] tagIDs, double[] tagPoses, double fieldWidth, double fieldLength, double[] tagCorners);
+            int[] tagIDs,
+            double[] tagPoses,
+            double fieldWidth,
+            double fieldLength,
+            double[] tagCorners);
 
     private static native void destroyJNI(long LocalizerCore_handle);
 
