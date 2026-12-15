@@ -30,7 +30,8 @@ jobs:
             artifact-name: WinArm64
             build-options: "-Ponlywindowsarm64"
             java-distribution: microsoft
-          - os: macos-15
+          # GitHub's arm64 macOS pool often never acquires a runner; Intel still builds osxuniversal.
+          - os: macos-26-intel
             artifact-name: macOS
     name: "Fork maven - ${{ matrix.artifact-name }}"
     runs-on: ${{ matrix.os }}
