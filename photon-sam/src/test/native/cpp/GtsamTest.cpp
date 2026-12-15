@@ -15,6 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <vector>
+
 #include <catch2/catch_test_macros.hpp>
 #include <wpi/fields/Field.hpp>
 #include <wpi/fields/FieldTag.hpp>
@@ -25,6 +27,17 @@
 #include "photon/sam/LocalizerCore.h"
 
 using namespace gtsam;
+
+// Built one element at a time on the heap: MSVC's ARM64 Debug build left the
+// Point2 temporaries of a braced list 8-byte aligned, and Eigen asserts.
+static std::vector<Point2> TagCorners() {
+  std::vector<Point2> corners;
+  corners.emplace_back(414, 166);
+  corners.emplace_back(457, 165);
+  corners.emplace_back(457, 122);
+  corners.emplace_back(412, 122);
+  return corners;
+}
 
 TEST_CASE("LocalizerCoreTest.LatencyCompensate", "[LocalizerCoreTest]") {
   /*
@@ -78,17 +91,8 @@ TEST_CASE("LocalizerCoreTest.LatencyCompensate", "[LocalizerCoreTest]") {
   auto pose = LocalizerCore.GetLatestWorldToBody();
   pose.print("Pose: ");
 
-  photon::sam::CameraVisionObservation obs{240000,
-                                           8,
-                                           {
-                                               {414, 166},
-                                               {457, 165},
-                                               {457, 122},
-                                               {412, 122},
-                                           },
-                                           cal,
-                                           Pose3(),
-                                           measurementNoise};
+  photon::sam::CameraVisionObservation obs{240000, 8,       TagCorners(),
+                                           cal,    Pose3(), measurementNoise};
 
   // add vision to within isam's history
   LocalizerCore.AddTagObservation(obs);
@@ -101,17 +105,7 @@ TEST_CASE("LocalizerCoreTest.LatencyCompensate", "[LocalizerCoreTest]") {
   LocalizerCore.AddOdometry(photon::sam::OdometryObservation{
       500 * 1000, Pose3{Rot3{}, Point3{1, 0, 0}}, odometryNoise});
 
-  obs = {460000,
-         8,
-         {
-             {414, 166},
-             {457, 165},
-             {457, 122},
-             {412, 122},
-         },
-         cal,
-         Pose3(),
-         measurementNoise};
+  obs = {460000, 8, TagCorners(), cal, Pose3(), measurementNoise};
 
   LocalizerCore.AddTagObservation(obs);
   LocalizerCore.Optimize();
