@@ -30,7 +30,7 @@ jobs:
             artifact-name: WinArm64
             build-options: "-Ponlywindowsarm64"
             java-distribution: microsoft
-          - os: macos-26
+          - os: macos-15
             artifact-name: macOS
     name: "Fork maven - ${{ matrix.artifact-name }}"
     runs-on: ${{ matrix.os }}
@@ -77,8 +77,9 @@ jobs:
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: git fetch --tags --force
       - uses: gradle/actions/setup-gradle@v5
+      # Cross builds run no Java tests, as upstream's Docker legs do; native tests still run.
       - name: Build
-        run: ./gradlew photon-targeting:build photon-lib:build photon-sam:build ${{ matrix.build-options }}
+        run: ./gradlew photon-targeting:build photon-lib:build photon-sam:build ${{ matrix.build-options }} -x test
       - name: Copy to build/outputs/maven
         run: ./gradlew ${{ env.PUBLISH_TASKS }} ${{ matrix.build-options }}
       - uses: actions/upload-artifact@v7
