@@ -252,7 +252,7 @@ Java_org_photonvision_jni_GTSAMConcurrentLocalizer_GetPoseComponentStdDevsJNI
 
 /*
  * Class:     org_photonvision_jni_GTSAMConcurrentLocalizer
- * Method:    Step
+ * Method:    StepJNI
  * Signature: (J)V
  */
 JNIEXPORT void JNICALL
@@ -266,7 +266,8 @@ Java_org_photonvision_jni_GTSAMConcurrentLocalizer_StepJNI
   } catch (const std::exception& e) {
     // Some GTSAM exceptions carry no message, so name the type as well.
     std::string message = gtsam::demangle(typeid(e).name()) + ": " + e.what();
-    env->ThrowNew(env->FindClass("java/lang/RuntimeException"), message.c_str());
+    env->ThrowNew(env->FindClass("java/lang/RuntimeException"),
+                  message.c_str());
   } catch (...) {
     env->ThrowNew(env->FindClass("java/lang/RuntimeException"),
                   "Unknown native error");
