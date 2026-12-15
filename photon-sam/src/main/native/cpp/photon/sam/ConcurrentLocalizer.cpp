@@ -17,6 +17,8 @@
 
 #include "photon/sam/ConcurrentLocalizer.h"
 
+#include <exception>
+#include <iostream>
 #include <utility>
 #include <vector>
 
@@ -68,7 +70,14 @@ void ConcurrentLocalizer::Step() {
     while (!submissionQueue.empty()) {
       DataSubmission submission = std::move(submissionQueue.front());
       submissionQueue.pop();
-      Process(submission);
+      // One bad observation must not skip the optimize below: the graph would
+      // then never change and every later step would fail the same way.
+      try {
+        Process(submission);
+      } catch (const std::exception& e) {
+        std::cerr << "ConcurrentLocalizer: dropped a submission: " << e.what()
+                  << std::endl;
+      }
     }
   }
   std::lock_guard lock(isam_mtx);

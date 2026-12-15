@@ -409,6 +409,10 @@ static const Pose3 kWpilibToOptical{Rot3(0, 0, 1, -1, 0, 0, 0, -1, 0),
 
 void LocalizerCore::AddTagObservation(CameraVisionObservation obs) {
   const auto& isamTimestamps = smootherISAM2.timestamps();
+  // Before the first optimize the smoother holds no state to attach to.
+  if (isamTimestamps.empty()) {
+    return;
+  }
   if (obs.timeUs < isamTimestamps.begin()->second) {
     std::cerr << "Timestamp is before even isam history - skipping"
               << std::endl;
