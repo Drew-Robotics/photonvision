@@ -442,7 +442,10 @@ public class PhotonCameraSim implements AutoCloseable {
         VideoSimUtil.updateVideoProp(videoSimRaw, prop);
         VideoSimUtil.updateVideoProp(videoSimProcessed, prop);
         Size videoFrameSize = new Size(prop.getResWidth(), prop.getResHeight());
-        Mat.zeros(videoFrameSize, CvType.CV_8UC1).assignTo(videoSimFrameRaw);
+        // Clear in place: Mat.zeros made a new frame each call, and its native memory waited
+        // for a GC that a mostly empty heap rarely runs.
+        videoSimFrameRaw.create(videoFrameSize, CvType.CV_8UC1);
+        videoSimFrameRaw.setTo(new Scalar(0));
 
         for (var tgt : targets) {
             if (detectableTgts.size() >= 50) {
