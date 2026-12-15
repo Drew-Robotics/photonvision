@@ -79,9 +79,12 @@ model {
 
             sources {
                 cpp {
+                    // The core is compiled in rather than linked from photonsam, whose C++
+                    // PhotonLocalizer needs wpilibc, which a Java robot does not ship.
                     source {
-                        srcDirs 'src/main/native/jni', 'src/main/native/internal'
+                        srcDirs 'src/main/native/jni', 'src/main/native/internal', 'src/main/native/cpp'
                         include '**/*.cpp', '**/*.cc'
+                        exclude '**/PhotonLocalizer.cpp'
                     }
                 }
             }
@@ -89,12 +92,12 @@ model {
             binaries.all {
                 it.tasks.withType(CppCompile) {
                     it.includes 'src/main/native/internal'
+                    it.includes 'src/main/native/include'
                 }
                 if(project.hasProperty('includePhotonTargeting')) {
                     lib project: ':photon-targeting', library: 'photontargeting', linkage: 'shared'
                     lib project: ':photon-targeting', library: 'photontargetingJNI', linkage: 'shared'
                 }
-                lib library: nativeName, linkage: 'shared'
                 project.gtsamArgs(it)
                 // DEBUGGING
                 /*
@@ -110,7 +113,6 @@ model {
             nativeUtils.useRequiredLibrary(it, "wpimath_shared")
             nativeUtils.useRequiredLibrary(it, "fields_shared")
             nativeUtils.useRequiredLibrary(it, "wpiutil_shared")
-            nativeUtils.useRequiredLibrary(it, "wpilib_shared")
         }
     }
     testSuites {
