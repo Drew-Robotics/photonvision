@@ -32,7 +32,7 @@ import org.wpilib.math.numbers.N5;
 import org.wpilib.math.numbers.N6;
 import org.wpilib.system.Notifier;
 
-public class PhotonLocalizer {
+public class PhotonLocalizer implements AutoCloseable {
     private GTSAMConcurrentLocalizer core;
     private GTSAMExtras.NoiseModel odomNoise;
     private Notifier notifier;
@@ -83,6 +83,12 @@ public class PhotonLocalizer {
 
     public void stop() {
         notifier.stop();
+    }
+
+    @Override
+    public void close() {
+        notifier.close();
+        core.close();
     }
 
     public void setOdomNoise(Vector<N6> noise) {

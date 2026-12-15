@@ -34,7 +34,7 @@ import org.wpilib.math.numbers.N6;
  */
 
 /** A wrapper around the GTSAM LocalizerCore implemented in C++. */
-public class GTSAMConcurrentLocalizer {
+public class GTSAMConcurrentLocalizer implements AutoCloseable {
     private final long handle;
     private static final Cleaner cleaner = Cleaner.create();
     private final Cleanable cleanable;
@@ -82,6 +82,12 @@ public class GTSAMConcurrentLocalizer {
                 },
                 noise.getHandle(),
                 timeUs);
+    }
+
+    /** Frees the native localizer now, rather than whenever the garbage collector runs. */
+    @Override
+    public void close() {
+        cleanable.clean();
     }
 
     public void step() {
