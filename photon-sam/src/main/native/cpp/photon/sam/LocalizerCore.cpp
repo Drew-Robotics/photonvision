@@ -178,6 +178,11 @@ Key LocalizerCore::GetOrInsertKey(Key newKey, double time) {
   using KeyTimeMap = FixedLagSmoother::KeyTimestampMap;
 
   const KeyTimeMap& isamTimestamps = smootherISAM2.timestamps();
+  // A capture on the exact microsecond of an existing state fails every strict
+  // comparison below.
+  if (isamTimestamps.contains(newKey) || newTimestamps.contains(newKey)) {
+    return newKey;
+  }
   const auto& isamEntryAfter = isamTimestamps.upper_bound(newKey);
   if (isamEntryAfter == isamTimestamps.begin()) {
     throw std::runtime_error("Timestamp is before even isam history");
@@ -397,6 +402,11 @@ Key LocalizerCore::GetOrInsertKey(Key newKey, double time) {
   // }
 }
 
+// Callers give the camera in WPILib's frame, optical axis along +x; project()
+// wants OpenCV's, optical axis along +z with +x right and +y down.
+static const Pose3 kWpilibToOptical{Rot3(0, 0, 1, -1, 0, 0, 0, -1, 0),
+                                    Point3{0, 0, 0}};
+
 void LocalizerCore::AddTagObservation(CameraVisionObservation obs) {
   const auto& isamTimestamps = smootherISAM2.timestamps();
   if (obs.timeUs < isamTimestamps.begin()->second) {
@@ -426,7 +436,8 @@ void LocalizerCore::AddTagObservation(CameraVisionObservation obs) {
     // current world->body pose
     const Pose3_ worldTbody_fac(stateAtTime);
     const auto prediction = PredictLandmarkImageLocation(
-        worldTbody_fac, obs.robotTcamera, obs.cameraCal, worldPcorners[i]);
+        worldTbody_fac, obs.robotTcamera * kWpilibToOptical, obs.cameraCal,
+        worldPcorners[i]);
 
     graph.addExpressionFactor(prediction, measurement, obs.cameraNoise);
   }
