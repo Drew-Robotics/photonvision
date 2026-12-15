@@ -8,6 +8,7 @@ generatedFileExclude {
   photon-targeting/src/main/native/cpp/photon/constrained_solvepnp/generate/
   photon-serde-tests/src
   photon-serde-tests/py
+  shared/msvc-19.52-shim/
 }
 
 licenseUpdateExclude {

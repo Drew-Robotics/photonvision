@@ -53,6 +53,8 @@ model {
             if (it.toolChain instanceof VisualCpp) {
                 it.cppCompiler.args << "/D_USE_MATH_DEFINES"
                 it.cppCompiler.args << "/D_ENABLE_EXTENDED_ALIGNED_STORAGE"
+                // Ahead of wpimath's headers; see shared/msvc-19.52-shim/README.md.
+                it.cppCompiler.args << "/I${rootDir}/shared/msvc-19.52-shim"
             }
         }
     }
