@@ -17,6 +17,7 @@
 
 #include "photon/sam/LocalizerCore.h"
 
+#include <cmath>
 #include <iostream>
 #include <utility>
 #include <vector>
@@ -193,6 +194,29 @@ Key LocalizerCore::GetOrInsertKey(Key newKey, double time) {
     constexpr double kSnapUs = 2000;  // don't create near-zero-length edges
     if (time - isamEntryBefore->second < kSnapUs) return isamEntryBefore->first;
     if (isamEntryAfter->second - time < kSnapUs) return isamEntryAfter->first;
+
+    // Another observation since the last optimize has already split this edge
+    // (every tag in one frame shares a timestamp), and an edge can only be
+    // split once per update, so attach to the nearest key on it.
+    auto pending = newTimestamps.upper_bound(isamEntryBefore->first);
+    if (pending != newTimestamps.end() &&
+        pending->first < isamEntryAfter->first) {
+      Key nearest = isamEntryBefore->first;
+      double nearestDelta = time - isamEntryBefore->second;
+      for (; pending != newTimestamps.end() &&
+             pending->first < isamEntryAfter->first;
+           ++pending) {
+        double delta = std::abs(pending->second - time);
+        if (delta < nearestDelta) {
+          nearest = pending->first;
+          nearestDelta = delta;
+        }
+      }
+      if (isamEntryAfter->second - time < nearestDelta) {
+        nearest = isamEntryAfter->first;
+      }
+      return nearest;
+    }
 
     return InsertIntoSmoother(isamEntryBefore->first, isamEntryAfter->first,
                               newKey, time);
