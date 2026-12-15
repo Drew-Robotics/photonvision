@@ -102,7 +102,7 @@ public class PhotonLocalizer {
                 corners[i * 2 + 1] = target.getDetectedCorners().get(i).y;
             }
             core.submitTagObservation(
-                    visionObservation.metadata.getCaptureTimestampNanos(),
+                    visionObservation.metadata.getCaptureTimestampNanos() / 1000,
                     target.getFiducialId(),
                     corners,
                     cameraConfig.cameraCal,

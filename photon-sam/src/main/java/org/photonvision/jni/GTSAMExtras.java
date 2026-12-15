@@ -71,7 +71,7 @@ public class GTSAMExtras {
         }
 
         public static <S extends Num> NoiseModel Diagonal(Vector<S> sigmas) {
-            var covariances_t = toColMajor(sigmas.getStorage().diag());
+            var covariances_t = toColMajor(sigmas.elementTimes(sigmas).getStorage().diag());
             long handle =
                     CreateGaussianNoiseModelJNI(
                             sigmas.getNumRows(), covariances_t.getDDRM().getData());

@@ -58,7 +58,7 @@ void PhotonLocalizer::SubmitPipelineResult(PhotonPipelineResult result,
              });
     std::vector<gtsam::Point2> gtsam_corners(v.begin(), v.end());
     core->SubmitTagObservation(sam::CameraVisionObservation{
-        static_cast<uint64_t>(result.metadata.captureTimestampNanos),
+        static_cast<uint64_t>(result.metadata.captureTimestampNanos / 1000),
         target.GetFiducialId(), gtsam_corners, camConfig.cameraCal,
         camConfig.robotToCamera, camConfig.pixelNoise});
   }
