@@ -1,0 +1,144 @@
+# Drew-Robotics only: builds photonlib and photon-sam for every platform 8852
+# ships to and publishes the maven and vendordeps to GitHub Pages. Kept out of
+# build.yml so that file stays mergeable with upstream.
+name: Fork maven
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A publish on the default branch finishes; the next push queues behind it.
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+env:
+  PUBLISH_TASKS: photon-lib:publish photon-targeting:publish photon-sam:publish -PcopyOfflineArtifacts
+
+jobs:
+  host:
+    if: github.repository_owner == 'Drew-Robotics'
+    env:
+      MACOSX_DEPLOYMENT_TARGET: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact-name: Win64
+          - os: windows-11-arm
+            artifact-name: WinArm64
+            build-options: "-Ponlywindowsarm64"
+            java-distribution: microsoft
+          - os: macos-26
+            artifact-name: macOS
+    name: "Fork maven - ${{ matrix.artifact-name }}"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - run: git fetch --tags --force
+      - uses: actions/setup-java@v5
+        with:
+          java-version: 25
+          distribution: ${{ matrix.java-distribution || 'temurin' }}
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build
+        run: ./gradlew photon-targeting:build photon-lib:build photon-sam:build ${{ matrix.build-options }}
+      - name: Copy to build/outputs/maven
+        run: ./gradlew ${{ env.PUBLISH_TASKS }} ${{ matrix.build-options }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fork-maven-${{ matrix.artifact-name }}
+          path: build/outputs
+
+  docker:
+    if: github.repository_owner == 'Drew-Robotics'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - container: wpilib/systemcore-cross-debian:trixie
+            artifact-name: SystemCore
+            build-options: "-Ponlylinuxsystemcore"
+          - container: wpilib/debian-base:trixie
+            artifact-name: Linux
+            build-options: "-Ponlylinuxx86-64"
+    name: "Fork maven - ${{ matrix.artifact-name }}"
+    runs-on: ubuntu-26.04
+    container: ${{ matrix.container }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: git fetch --tags --force
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build
+        run: ./gradlew photon-targeting:build photon-lib:build photon-sam:build ${{ matrix.build-options }}
+      - name: Copy to build/outputs/maven
+        run: ./gradlew ${{ env.PUBLISH_TASKS }} ${{ matrix.build-options }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fork-maven-${{ matrix.artifact-name }}
+          path: build/outputs
+
+  publish:
+    name: Publish to Pages
+    needs: [host, docker]
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-26.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - run: git fetch --tags --force
+      - uses: actions/setup-java@v5
+        with:
+          java-version: 25
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v5
+      # Each artifact holds maven/org/..., so this lands at site/maven/org/...
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+          path: site
+          pattern: fork-maven-*
+      - name: Vendordeps pointing at Pages
+        env:
+          SITE_URL: https://drew-robotics.github.io/photonvision
+        run: |
+          ./gradlew photon-lib:generateVendorJson photon-sam:generateVendorJson
+          mkdir -p site/vendordeps
+          for f in photon-lib/build/generated/vendordeps/photonlib.json photon-sam/build/generated/vendordeps/photonsam.json; do
+            name=$(basename "$f")
+            jq --arg m "$SITE_URL/maven" --arg j "$SITE_URL/vendordeps/$name" \
+              '.mavenUrls = [$m] | .jsonUrl = $j' "$f" > "site/vendordeps/$name"
+          done
+          jq -r .version site/vendordeps/photonsam.json > site/VERSION
+          cat site/VERSION site/vendordeps/*.json
+      - name: Check every platform is present
+        run: |
+          version=$(cat site/VERSION)
+          missing=0
+          for lib in photonlib photonsam photontargeting; do
+            for platform in linuxsystemcore linuxx86-64 osxuniversal windowsx86-64 windowsarm64; do
+              f="site/maven/org/photonvision/$lib-cpp/$version/$lib-cpp-$version-$platform.zip"
+              if [ ! -f "$f" ]; then echo "::error::missing $f"; missing=1; fi
+            done
+          done
+          exit $missing
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
