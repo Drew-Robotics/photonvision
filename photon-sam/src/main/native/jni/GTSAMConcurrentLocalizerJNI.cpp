@@ -254,7 +254,7 @@ Java_org_photonvision_jni_GTSAMConcurrentLocalizer_GetPoseComponentStdDevsJNI
  * Signature: (J)V
  */
 JNIEXPORT void JNICALL
-Java_org_photonvision_jni_GTSAMConcurrentLocalizer_Step
+Java_org_photonvision_jni_GTSAMConcurrentLocalizer_StepJNI
   (JNIEnv* env, jclass, jlong ConcurrentLocalizer_handle)
 {
   try {
