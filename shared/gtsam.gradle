@@ -23,8 +23,7 @@ ext {
             binary.cppCompiler.args.add("-Wno-undef")
         }
 
-        if (binary.toolChain instanceof VisualCpp
-                && binary.targetPlatform.name == 'windowsx86-64') {
+        if (binary.toolChain instanceof VisualCpp) {
             // GTSAM calls UnDecorateSymbolName from dbghelp.dll
             binary.linker.args.add('/DEFAULTLIB:dbghelp.lib')
         }
