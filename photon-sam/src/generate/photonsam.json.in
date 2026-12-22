@@ -3,7 +3,7 @@
   "name": "photonsam",
   "version": "${photon_version}",
   "uuid": "31b1e2a7-2b30-4731-9015-e3219af97fb8",
-  "wpilibYear": "${wpilib_year}",
+  "wpilibVersion": "${wpilib_version}",
   "mavenUrls": [
     "https://maven.photonvision.org/repository/internal",
     "https://maven.photonvision.org/repository/snapshots"
