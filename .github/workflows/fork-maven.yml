@@ -101,6 +101,7 @@ jobs:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-26.04
     permissions:
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -122,6 +123,15 @@ jobs:
           merge-multiple: true
           path: site
           pattern: fork-maven-*
+      # A deploy replaces the whole site, and 2027beta's main still pins the alpha build
+      # (dev-v2027.0.0-alpha-2-274-g79410b27) from this run. Delete once main is on beta 1.
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+          path: site
+          pattern: fork-maven-*
+          run-id: 49682495953
+          github-token: ${{ github.token }}
       - name: Vendordeps pointing at Pages
         env:
           SITE_URL: https://drew-robotics.github.io/photonvision
@@ -139,10 +149,12 @@ jobs:
         run: |
           version=$(cat site/VERSION)
           missing=0
-          for lib in photonlib photonsam photontargeting; do
-            for platform in linuxsystemcore linuxx86-64 osxuniversal windowsx86-64 windowsarm64; do
-              f="site/maven/org/photonvision/$lib-cpp/$version/$lib-cpp-$version-$platform.zip"
-              if [ ! -f "$f" ]; then echo "::error::missing $f"; missing=1; fi
+          for v in "$version" dev-v2027.0.0-alpha-2-274-g79410b27; do
+            for lib in photonlib photonsam photontargeting; do
+              for platform in linuxsystemcore linuxx86-64 osxuniversal windowsx86-64 windowsarm64; do
+                f="site/maven/org/photonvision/$lib-cpp/$v/$lib-cpp-$v-$platform.zip"
+                if [ ! -f "$f" ]; then echo "::error::missing $f"; missing=1; fi
+              done
             done
           done
           exit $missing

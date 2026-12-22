@@ -21,7 +21,6 @@
 #include <wpi/fields/Field.hpp>
 #include <wpi/fields/FieldTag.hpp>
 #include <wpi/fields/fields.hpp>
-#include <wpi/fields/frc/2025-reefscape.hpp>
 
 #include "photon/estimation/TargetModel.h"
 #include "photon/sam/LocalizerCore.h"
